@@ -12,7 +12,7 @@
 
 <img src="assets/stats.svg" width="100%" alt="GitHub statistics: commits, pull requests, stars and best streak" />
 
-<h3><code>&gt; PROJECTS</code></h3>
+<img src="assets/header-projects.svg" width="100%" alt="Projects" />
 
 <p>
   <a href="https://github.com/zachyboiii/chess-ai"><img src="assets/project-0.svg" width="49%" alt="chess-ai" /></a>
