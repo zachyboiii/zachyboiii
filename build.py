@@ -1,5 +1,6 @@
 """Regenerates the pixel-room profile SVGs in assets/. Needs Pillow and GITHUB_TOKEN."""
 import hashlib, io, json, os, re, textwrap, unicodedata, urllib.request
+from html import escape
 from pathlib import Path
 
 from PIL import Image
@@ -124,9 +125,16 @@ def sprite(x, y, rows, colors, cell=4, extra=""):
         for j, row in enumerate(rows) for m in re.finditer(r"(.)\1*", row) if m[1] in colors) + "</g>"
 
 
+def label(x, y, s, size=14, fill=TEXT, anchor="start", bold=False,
+          family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif"):
+    """Unpixelated text; pixel text() is kept for headers and the room's sign."""
+    return (f'<text x="{x}" y="{y}" font-family="{family}" '
+            f'font-size="{size}" font-weight="{700 if bold else 400}" fill="{fill}" '
+            f'text-anchor="{anchor}">{escape(s)}</text>')
+
+
 def clip(s, n):
-    s = clean(s)
-    return s if len(s) <= n else s[:n - 2].rstrip() + ".."
+    return s if len(s) <= n else s[:n - 1] + "…"
 
 
 def svg(name, w, h, body, css=""):
@@ -259,8 +267,9 @@ def room(commits, languages, weather):
           rect(252, 168, 8, 88, "#3a4152"), rect(236, 248, 40, 8, "#3a4152")]
     b += [box(284, 100, 288, 148, ink), rect(288, 104, 280, 140, "#3a4152"), rect(296, 112, 264, 124, "#0d1117"),
           rect(552, 236, 4, 4, GREEN), rect(412, 244, 32, 12, "#3a4152"), rect(396, 252, 64, 4, "#8b949e")]
-    lines = ["$ git log"] + [clip(c, 21) for c in commits]
-    rows = "".join(text(302, 134 + i * 20, s, 2, GREEN) for i, s in enumerate(lines + lines))
+    lines = ["$ git log --oneline"] + [clip(c, 36) for c in commits]
+    rows = "".join(label(304, 125 + i * 18, s, 11, GREEN, family="ui-monospace,Consolas,Menlo,monospace")
+                   for i, s in enumerate(lines + lines))
     b.append(f'<g clip-path="url(#s)"><g class="scroll">{rows}</g></g>')
     b += [rect(212, 256, 412, 8, "#a8744c"), rect(212, 264, 412, 8, "#8a5a3c"), rect(212, 272, 412, 4, ink)]
     for x in (228, 592):
@@ -281,7 +290,7 @@ def room(commits, languages, weather):
     b += [f'<g class="zz" style="animation-delay:{i}s">{text(768 + i * 16, 336 - i * 16, "z", 2, DIM)}</g>'
           for i in range(3)]
 
-    css = (f"@keyframes scroll{{to{{transform:translateY(-{len(lines) * 20}px)}}}}"
+    css = (f"@keyframes scroll{{to{{transform:translateY(-{len(lines) * 18}px)}}}}"
            f".scroll{{animation:scroll {len(lines) * 1.5}s steps({len(lines)}) infinite}}"
            "@keyframes tw{50%{opacity:.2}}.tw{animation:tw 2s steps(2) infinite}"
            "@keyframes rain{to{transform:translateY(52px)}}.rain{animation:rain 1.2s steps(13) infinite}"
@@ -297,10 +306,10 @@ def header(name, title):
 
 
 def about(avatar, followers, repos, stars):
-    b = [panel(840, 210), text(28, 44, "> ABOUT", 2, GREEN), text(28, 84, NAME, 4, bold=True)]
-    b += [text(28, 112 + i * 20, s) for i, s in enumerate(textwrap.wrap(TAGLINE, 52)[:2])]
-    b += [text(28, 158 + i * 20, s, 2, DIM) for i, s in enumerate(textwrap.wrap(clean(FACTS), 52)[:2])]
-    b.append(text(28, 198, f"{followers} followers · {repos} repos · ★ {stars}", 2, DIM))
+    b = [panel(840, 210), text(28, 44, "> ABOUT", 2, GREEN), label(28, 86, NAME, 28, bold=True)]
+    b += [label(28, 116 + i * 22, s, 15) for i, s in enumerate(textwrap.wrap(TAGLINE, 80)[:2])]
+    b += [label(28, 162 + i * 18, s, 12, DIM) for i, s in enumerate(textwrap.wrap(FACTS, 95)[:2])]
+    b.append(label(28, 190, f"{followers} followers · {repos} public repositories · ★ {stars}", 12, DIM))
     img = Image.open(io.BytesIO(avatar)).convert("RGB").resize((29, 29))
     b.append(box(686, 42, 124, 124, TEXT))
     b += [rect(690 + x * 4, 46 + y * 4, 4, 4, "#%02x%02x%02x" % img.getpixel((x, y)))
@@ -310,9 +319,9 @@ def about(avatar, followers, repos, stars):
 
 def stats(items):
     b = [panel(840, 100)]
-    for i, (value, label) in enumerate(items):
+    for i, (value, name) in enumerate(items):
         x = 28 + i * 210
-        b += [text(x, 54, value, 5, bold=True), text(x, 80, label, 2, DIM)]
+        b += [label(x, 54, value, 32, bold=True), label(x, 78, name, 12, DIM)]
     svg("stats", 840, 100, "".join(b))
 
 
@@ -326,12 +335,13 @@ def project(i, repo):
         for x in range(4):
             if seed >> (y * 4 + x) & 1:
                 b += [rect(23 + cx * 11, 27 + y * 11, 11, 11, color) for cx in {x, 6 - x}]
-    b.append(text(122, 36, clip(repo["name"], 23), 2, bold=True))
-    desc = clean(repo["description"] or "A project in progress.")
-    b += [text(122, 62 + n * 18, s, 2, DIM)
-          for n, s in enumerate(textwrap.wrap(desc, 23, max_lines=4, placeholder=" .."))]
-    b += [text(20, 142, f"★ {repo['stargazerCount']}", 2, GREEN), text(394, 142, lang, 2, DIM, "end"),
-          rect(394 - len(lang) * 12 - 20, 128, 12, 12, color)]
+    name = repo["name"] if len(repo["name"]) <= 30 else repo["name"][:29] + "…"
+    b.append(label(122, 38, name, 16, bold=True))
+    desc = repo["description"] or "A project in progress."
+    b += [label(122, 62 + n * 18, s, 13, DIM)
+          for n, s in enumerate(textwrap.wrap(desc, 40, max_lines=4, placeholder=" …"))]
+    b += [label(20, 140, f"★ {repo['stargazerCount']}", 13, GREEN), rect(122, 130, 10, 10, color),
+          label(140, 140, lang, 12, DIM)]
     svg(f"project-{i}", 414, 160, "".join(b))
 
 
@@ -342,9 +352,11 @@ def activity(weeks, current, best, total):
     for x, week in enumerate(weeks[-53:]):
         b += [rect(28 + x * 12, 74 + d["weekday"] * 12, 10, 10, shades[d["contributionLevel"]])
               for d in week["contributionDays"]]
-    for i, (label, value) in enumerate([("STREAK", f"{current}D"), ("BEST", f"{best}D"), ("YEAR", str(total))]):
-        y = 40 + i * 52
-        b += [text(696, y, label, 2, DIM), text(696, y + 28, value, 3, bold=True)]
+    for i, (name, value) in enumerate([("CURRENT STREAK", f"{current} day{'s' * (current != 1)}"),
+                                       ("BEST STREAK", f"{best} day{'s' * (best != 1)}"),
+                                       ("LAST 12 MONTHS", str(total))]):
+        y = 44 + i * 50
+        b += [label(692, y, name, 11, DIM), label(692, y + 22, value, 20, bold=True)]
     svg("activity", 840, 190, "".join(b))
 
 
@@ -357,7 +369,7 @@ def main():
             sizes[e["node"]["name"]] = sizes.get(e["node"]["name"], 0) + e["size"]
         if r["name"] != USER and r["defaultBranchRef"] and len(commits) < 10:
             history = r["defaultBranchRef"]["target"]["history"]["nodes"]
-            commits += [c["messageHeadline"] for c in history]
+            commits += [f"{r['name']}: {c['messageHeadline']}" for c in history]
     cc = u["contributionsCollection"]
     cal = cc["contributionCalendar"]
     current, best = streaks([d["contributionCount"] for w in cal["weeks"] for d in w["contributionDays"]])
