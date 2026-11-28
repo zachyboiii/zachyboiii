@@ -1,31 +1,30 @@
-<h1 align="left">Hi, I'm Zachary! 😎</h1>
+<img src="assets/room.svg" width="100%" alt="Animated pixel-art room with a sign reading ZAC, a monitor scrolling my latest commits and a sleeping cat" />
 
-<div align="left">
-  <a href="https://www.linkedin.com/in/zachary-lee-ky" target="_blank">
-    <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" height="32" alt="linkedin" />
-  </a>
-  &nbsp;
-  <a href="mailto:lkyzachary@gmail.com">
-    <img src="https://img.shields.io/badge/Gmail-EA4335?style=for-the-badge&logo=gmail&logoColor=white" height="32" alt="gmail" />
-  </a>
-  &nbsp;
-  <a href="https://zachyboiii.github.io/zac-portfolio/" target="_blank">
-    <img src="https://img.shields.io/badge/Portfolio-000000?style=for-the-badge&logo=github&logoColor=white" height="32" alt="portfolio" />
-  </a>
-</div>
+<sub>The window shows the weather in Singapore. The monitor scrolls my latest commits, and the shelf holds a book for each language I write. Refreshed every six hours.</sub>
 
----
-
-<h2 align="left">About Me</h2>
-
-<p align="left">
-  📚 Studying <strong>Computer Science and Design</strong> at <a href="https://www.sutd.edu.sg" target="_blank">SUTD</a> — GPA 4.65/5.0, Global Distinguished Scholar<br>
-  🤖 Aspiring AI/ Software Engineer<br>
-  🎯 Passionate about <strong>multi-agent AI systems</strong>, <strong>RAG pipelines</strong>, and <strong>full-stack development</strong><br>
-  👨🏻‍💻 <a href="https://zachyboiii.github.io/zac-portfolio/" target="_blank">Portfolio Website</a>
+<p>
+  <a href="https://www.linkedin.com/in/zachary-lee-ky">LinkedIn</a> ·
+  <a href="mailto:lkyzachary@gmail.com">Gmail</a> ·
+  <a href="https://zachyboiii.github.io/zac-portfolio/">Portfolio</a>
 </p>
 
----
+<img src="assets/about.svg" width="100%" alt="About Zac: aspiring AI / software engineer building multi-agent systems and RAG pipelines. Computer Science and Design at SUTD, GPA 4.65/5.0, Global Distinguished Scholar" />
+
+<img src="assets/stats.svg" width="100%" alt="GitHub statistics: commits, pull requests, stars and best streak" />
+
+<h3><code>&gt; PROJECTS</code></h3>
+
+<p>
+  <a href="https://github.com/zachyboiii/chess-ai"><img src="assets/project-0.svg" width="49%" alt="chess-ai" /></a>
+  <a href="https://github.com/zachyboiii/HotelEase_SUTD"><img src="assets/project-1.svg" width="49%" alt="HotelEase_SUTD: full-stack hotel booking application" /></a>
+  <a href="https://github.com/zachyboiii/zac-portfolio"><img src="assets/project-2.svg" width="49%" alt="zac-portfolio: portfolio website made with React" /></a>
+</p>
+
+<img src="assets/activity.svg" width="100%" alt="Contribution activity over the last 12 months" />
+
+<details>
+<summary><code>&gt; TECH STACK</code></summary>
+<br>
 
 <h2 align="left">🤖 AI / ML</h2>
 
@@ -120,3 +119,5 @@
   <img src="https://img.shields.io/badge/Android_Studio-3DDC84?style=for-the-badge&logo=androidstudio&logoColor=white" height="32" alt="android studio" />
   <img src="https://img.shields.io/badge/Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white" height="32" alt="jupyter" />
 </div>
+
+</details>
